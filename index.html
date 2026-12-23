@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+  <title>Niños alimaña en Villa Chorizo — Edición Isométrica 2.5D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- ==================== 1. PANTALLA DE INICIO (TONOS ROSAS) ==================== -->
+  <section id="start-screen">
+    <canvas id="menu-bg-canvas"></canvas>
+
+    <div class="title-container">
+      <h1 class="game-title">NIÑOS ALIMAÑA<br>EN VILLA CHORIZO</h1>
+      <div class="game-subtitle-badge">¡AVENTURA ISOMÉTRICA VOXEL 2.5D!</div>
+    </div>
+
+    <div class="menu-actions">
+      <button id="btn-start-adventure" class="mc-btn mc-btn-pink-primary" style="font-size: 15px; padding: 18px 24px;">
+        ▶ EMPEZAR AVENTURA
+      </button>
+      <button id="btn-continue-saved" class="mc-btn mc-btn-berry" style="display: none; font-size: 12px; padding: 14px 18px;">
+        ↻ CONTINUAR COMO...
+      </button>
+      <button id="btn-how-to-play" class="mc-btn">
+        ? CONTROLES E INVENTARIO
+      </button>
+    </div>
+
+    <div class="architecture-tag">
+      Arquitectura Modular: <strong>SceneManager</strong> + <strong>VillaChorizoStorage</strong>
+    </div>
+  </section>
+
+  <!-- ==================== 2. MODAL / LIGHTBOX DE PERSONALIZACIÓN (ROSA) ==================== -->
+  <div id="customizer-lightbox" role="dialog" aria-modal="true" aria-labelledby="modal-heading">
+    <div class="mc-window modal-box">
+      <div class="modal-header">
+        <h2 id="modal-heading" class="modal-title">CREA TU NIÑO ALIMAÑA</h2>
+        <button id="btn-close-modal" class="mc-btn mc-btn-small" aria-label="Cerrar">X</button>
+      </div>
+
+      <div class="customizer-grid">
+        <!-- Vista previa isométrica 3D del personaje -->
+        <div class="preview-stage">
+          <canvas id="preview-canvas" width="220" height="220"></canvas>
+          <div id="preview-name-label" class="preview-name-tag">Jaimito</div>
+          <div class="rotate-controls">
+            <button type="button" id="btn-rot-left" class="mc-btn mc-btn-small" title="Girar izquierda">↺</button>
+            <button type="button" id="btn-rot-auto" class="mc-btn mc-btn-pink-primary mc-btn-small" title="Giro 360º automático">360° ON</button>
+            <button type="button" id="btn-rot-right" class="mc-btn mc-btn-small" title="Girar derecha">↻</button>
+          </div>
+          <div id="preview-dir-label" style="color: #4a1230; font-weight: bold; font-size: 17px; margin-top: 4px;">Vista: Frente</div>
+        </div>
+
+        <!-- Formulario -->
+        <div>
+          <div class="form-section">
+            <label class="form-label" for="player-name-input">1. NOMBRE DEL PERSONAJE:</label>
+            <input
+              type="text"
+              id="player-name-input"
+              class="mc-input"
+              maxlength="16"
+              placeholder="Ej: Jaimito, Lola, Bartolo..."
+              value="Jaimito"
+            />
+          </div>
+
+          <div class="form-section">
+            <span class="form-label">2. ROSTRO (NIÑO / NIÑA):</span>
+            <div class="pill-grid" id="face-selector"></div>
+          </div>
+
+          <div class="form-section">
+            <span class="form-label">3. COLOR DE PIEL:</span>
+            <div class="skin-grid" id="skin-selector"></div>
+          </div>
+
+          <div class="form-section">
+            <span class="form-label">4. COLOR DE PELO:</span>
+            <div class="pill-grid" id="hair-color-selector"></div>
+          </div>
+
+          <div class="form-section">
+            <span class="form-label">5. LARGO / ESTILO DE PELO:</span>
+            <div class="pill-grid" id="hair-style-selector"></div>
+          </div>
+
+          <div class="form-section">
+            <span class="form-label">6. CABEZA LOCA (O TU PELO):</span>
+            <div class="heads-grid" id="head-selector"></div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 14px; border-top: 3px solid var(--pink-panel-dark); padding-top: 14px;">
+        <button id="btn-random-char" class="mc-btn mc-btn-berry mc-btn-small">🎲 ALEATORIO</button>
+        <button id="btn-play-game" class="mc-btn mc-btn-pink-primary">¡A JUGAR! ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 3. CONTENEDOR DE ESCENAS ISOMÉTRICAS ==================== -->
+  <main id="game-screen" class="theme-blue">
+    <header class="top-hud">
+      <div class="location-badge">
+        <span id="scene-title-badge"><span data-px-icon="house"></span> Dormitorio</span>
+      </div>
+
+      <!-- Menú contextual desplegable de acceso a niveles -->
+      <div class="level-menu-container" id="level-menu-container">
+        <button type="button" id="btn-levels-menu" aria-haspopup="true" aria-expanded="false" title="Abrir menú de niveles">
+          🗺️ NIVELES ▾
+        </button>
+        <div class="dev-scene-switcher" id="levels-dropdown" role="menu">
+          <button type="button" class="dev-scene-btn active" id="dev-btn-bedroom" role="menuitem">ESCENA 1: DORMITORIO</button>
+          <button type="button" class="dev-scene-btn" id="dev-btn-street" role="menuitem">ESCENA 2: CALLE</button>
+          <button type="button" class="dev-scene-btn" id="dev-btn-classroom" role="menuitem">ESCENA 3: AULA</button>
+          <button type="button" class="dev-scene-btn" id="dev-btn-school" role="menuitem">ESCENA 4: COLEGIO</button>
+          <button type="button" class="dev-scene-btn" id="dev-btn-office" role="menuitem">ESCENA 5: DESPACHO</button>
+          <button type="button" class="dev-scene-btn" id="dev-btn-yard" role="menuitem">ESCENA 6: PATIO</button>
+          <button type="button" class="dev-scene-btn" id="dev-btn-toilet" role="menuitem">ESCENA 7: SERVICIO</button>
+        </div>
+      </div>
+
+      <div class="quest-tracker" id="quest-status">
+        Misión: Coge los 4 trastos de la mesa (0/4)
+      </div>
+
+      <div class="hud-controls">
+        <button id="btn-repeat-dialogue" class="mc-btn mc-btn-small" title="Repetir diálogo"><span data-px-icon="chat"></span></button>
+        <button id="btn-toggle-sound" class="mc-btn mc-btn-small" title="Sonido"><span data-px-icon="sound_on"></span></button>
+        <button id="btn-back-menu" class="mc-btn mc-btn-small" title="Personalizar"><span data-px-icon="gear"></span></button>
+      </div>
+    </header>
+
+    <div class="canvas-wrapper" id="canvas-container">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- Modal de Examen Sorpresa del Prof. Barropiso (Escena 3: Aula Absurda) -->
+      <div id="absurd-quiz-modal" style="position:absolute; inset:0; background:rgba(17,50,38,0.82); display:none; align-items:center; justify-content:center; z-index:45; padding:14px;">
+        <div class="mc-window" style="max-width:620px; width:100%; padding:18px; background:#fefce8; color:#113226; border-color:#6ee7b7 #059669 #059669 #6ee7b7;">
+          <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:3px solid #10b981; padding-bottom:8px; margin-bottom:12px;">
+            <span style="font-family:'Press Start 2P',monospace; font-size:11px; color:#065f46;">EXAMEN SORPRESA — PROF. BARROPISO</span>
+            <span id="absurd-step-badge" style="font-family:'Press Start 2P',monospace; font-size:10px; background:#059669; color:#fff; padding:4px 8px;">1/3</span>
+          </div>
+          <p id="absurd-question-text" style="font-size:21px; line-height:1.35; background:#ecfdf5; border-left:4px solid #059669; padding:10px 12px; margin:0 0 12px 0;"></p>
+          <div id="absurd-options-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+        </div>
+      </div>
+
+      <!-- Bocadillo de diálogo -->
+      <div id="dialogue-box">
+        <canvas id="dialogue-portrait" width="64" height="64"></canvas>
+        <div class="dialogue-content">
+          <div class="dialogue-speaker" id="dialogue-speaker-name">Jaimito</div>
+          <p class="dialogue-text" id="dialogue-text-content">
+            Un nuevo día en Villa Chorizo. Un nuevo día de cole, mecachis, tendré que preparar la mochila.
+          </p>
+        </div>
+        <button id="btn-close-dialogue" class="mc-btn mc-btn-small">OK</button>
+      </div>
+
+      <!-- Controles Táctiles / Consola: Joystick Izquierdo + Botón Interactuar Derecho -->
+      <div class="controls-overlay">
+        <div id="joystick-zone" aria-label="Joystick de movimiento">
+          <div class="joystick-base">
+            <span class="joy-dir joy-up">▲</span>
+            <span class="joy-dir joy-down">▼</span>
+            <span class="joy-dir joy-left">◀</span>
+            <span class="joy-dir joy-right">▶</span>
+            <div id="joystick-stick"></div>
+          </div>
+        </div>
+
+        <div id="action-zone">
+          <button id="btn-interact" type="button" aria-label="Interactuar">
+            <span class="action-icon" id="interact-icon">✋</span>
+            <span class="action-label" id="interact-label">USAR / COGER</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hotbar Mochila interactiva estilo Minecraft -->
+    <footer class="bottom-hud">
+      <div class="hotbar-label" id="hotbar-hint">
+        🕹️ Usa el JOYSTICK (o WASD) para acercarte a la mesa y pulsa <strong>USAR / COGER</strong>
+      </div>
+      <div class="mc-hotbar" id="mc-hotbar">
+        <div class="hotbar-slot" data-slot="0" title="Pulsar para equipar ranura 1">
+          <span class="slot-num">1</span>
+          <canvas class="slot-canvas" id="slot-canvas-0" width="44" height="44"></canvas>
+          <div class="slot-tooltip" id="slot-tip-0">Vacío</div>
+        </div>
+        <div class="hotbar-slot" data-slot="1" title="Pulsar para equipar ranura 2">
+          <span class="slot-num">2</span>
+          <canvas class="slot-canvas" id="slot-canvas-1" width="44" height="44"></canvas>
+          <div class="slot-tooltip" id="slot-tip-1">Vacío</div>
+        </div>
+        <div class="hotbar-slot" data-slot="2" title="Pulsar para equipar ranura 3">
+          <span class="slot-num">3</span>
+          <canvas class="slot-canvas" id="slot-canvas-2" width="44" height="44"></canvas>
+          <div class="slot-tooltip" id="slot-tip-2">Vacío</div>
+        </div>
+        <div class="hotbar-slot" data-slot="3" title="Pulsar para equipar ranura 4">
+          <span class="slot-num">4</span>
+          <canvas class="slot-canvas" id="slot-canvas-3" width="44" height="44"></canvas>
+          <div class="slot-tooltip" id="slot-tip-3">Vacío</div>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- ==================== 4. PANTALLA DE TRANSICIÓN / CAPÍTULO COMPLETADO ==================== -->
+  <section id="transition-overlay">
+    <div id="loading-phase">
+      <h2 id="transition-heading" style="font-family: 'Press Start 2P', monospace; font-size: clamp(14px, 2.5vw, 22px); text-shadow: 3px 3px 0 #4a1230; line-height: 1.5;">
+        Saliendo a las calles de Villa Chorizo...<br>
+        <span style="color: #ffd6e7;">Cargando Escena 2: exterior_villa_chorizo</span>
+      </h2>
+      <div class="loading-bar-frame">
+        <div class="loading-bar-fill" id="loading-bar-fill"></div>
+      </div>
+      <p id="transition-subtext" style="font-size: 22px; color: #ffe6f0;">Sincronizando personaje e inventario en VillaChorizoStorage...</p>
+    </div>
+
+    <!-- Tarjeta final al escapar al Patio de Recreo -->
+    <div id="chapter2-complete-card" class="mc-window ep-summary-card">
+      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid var(--pink-panel-dark); padding-bottom: 10px; margin-bottom: 12px; gap: 8px; flex-wrap: wrap;">
+        <h2 style="font-family: 'Press Start 2P', monospace; font-size: 14px; margin: 0; color: var(--pink-outline);">
+          ¡ESCAPASTE AL RECREO DE VILLA CHORIZO!
+        </h2>
+        <span style="background: var(--pink-accent); color: #fff; padding: 4px 8px; font-size: 15px; border: 2px solid var(--pink-outline);">7 ESCENAS COMPLETADAS</span>
+      </div>
+
+      <p style="font-size: 21px; margin: 8px 0;">
+        ¡Misión cumplida, <strong id="summary-player-name">Jaimito</strong>! Has usado los <strong>4 trastos locos</strong> de tu mochila: la <em>Caca de Broma</em> con Doña Angustias, el <em>Pato de Goma</em> con Toby, la <em>Esponja Multiusos</em> en la pizarra de Don Escobón y el <em>Tornillo Gigante</em> para abrir la puerta del patio.
+      </p>
+
+      <div style="background: #f5b8d2; border: 2px solid var(--pink-outline); padding: 10px; margin: 10px 0;">
+        <div style="font-family: 'Press Start 2P', monospace; font-size: 10px; margin-bottom: 6px; color: var(--pink-outline);">ESTADO GUARDADO (VillaChorizoStorage):</div>
+        <div class="code-box" id="localstorage-preview"></div>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; margin-top: 16px;">
+        <button id="btn-keep-exploring" class="mc-btn mc-btn-pink-primary mc-btn-small">▶ SEGUIR EN EL AULA</button>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+          <button id="btn-replay-full" class="mc-btn mc-btn-berry mc-btn-small">↺ VOLVER AL DORMITORIO</button>
+          <button id="btn-restart-all" class="mc-btn mc-btn-small">🏠 INICIO</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+    <!-- ==================== MINIJUEGO 1: PIEDRA, PAPEL, TIJERA, MOCO ==================== -->
+  <div id="modal-rps" class="minigame-overlay" role="dialog" aria-modal="true">
+    <div class="minigame-box">
+      <h3 class="minigame-title">🪨📄✂️🟢 PIEDRA, PAPEL, TIJERA, MOCO</h3>
+      <p style="font-size: 20px; margin: 6px 0;">¡El <strong>MOCO</strong> se pega a la Piedra y atasca la Tijera, pero el Papel lo limpia!</p>
+      <div id="rps-score" style="font-family: 'Press Start 2P', monospace; font-size: 11px; background: #fef08a; border: 2px solid #422006; padding: 8px; margin: 8px 0;">
+        TÚ: 0 — NIÑO DEL ARENERO: 0
+      </div>
+      <div id="rps-status" style="font-size: 22px; min-height: 36px; margin: 8px 0; color: #9a3412;">
+        ¡Elige tu arma de recreo! (Gana 2 rondas)
+      </div>
+      <div class="rps-choices">
+        <button type="button" class="rps-btn" data-rps="piedra">🪨 PIEDRA</button>
+        <button type="button" class="rps-btn" data-rps="papel">📄 PAPEL</button>
+        <button type="button" class="rps-btn" data-rps="tijera">✂️ TIJERA</button>
+        <button type="button" class="rps-btn" data-rps="moco">🟢 MOCO</button>
+      </div>
+      <button type="button" class="mc-btn mc-btn-small" id="btn-close-rps">SALIR</button>
+    </div>
+  </div>
+
+  <!-- ==================== MINIJUEGO 2: DIBUJAR GATO-ZORRO POR PUNTOS ==================== -->
+  <div id="modal-draw" class="minigame-overlay" role="dialog" aria-modal="true">
+    <div class="minigame-box">
+      <h3 class="minigame-title">🦊🐱 DIBUJA EL GATO-ZORRO QUE MAÚLLA</h3>
+      <p style="font-size: 19px; margin: 4px 0;">Cabeza, patas y cola de zorro... ¡pero que maúlle! Une los puntos del <strong>1 al 10</strong> antes de que acabe el tiempo.</p>
+      <div style="display:flex; justify-content:space-around; font-family:'Press Start 2P', monospace; font-size:11px; margin: 6px 0;">
+        <span id="draw-timer">⏱ 20s</span>
+        <span id="draw-progress">Puntos: 0/10</span>
+      </div>
+      <canvas id="draw-canvas" width="380" height="280"></canvas>
+      <div id="draw-feedback" style="font-size: 20px; min-height: 28px; color: #b91c1c;">Pulsa/arrastra sobre el punto 1</div>
+      <div style="display:flex; gap:10px; justify-content:center; margin-top:8px;">
+        <button type="button" class="mc-btn mc-btn-small" id="btn-reset-draw">↺ REINICIAR</button>
+        <button type="button" class="mc-btn mc-btn-small" id="btn-close-draw">SALIR</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MINIJUEGO 3: CAZA ERRORES GRAMATICALES ==================== -->
+  <div id="modal-grammar" class="minigame-overlay" role="dialog" aria-modal="true">
+    <div class="minigame-box">
+      <h3 class="minigame-title">📝 DETECTA LOS ERRORES GRAMATICALES</h3>
+      <p style="font-size: 19px; margin: 4px 0;">Pulsa sobre las <strong>5 palabras mal escritas</strong> de este texto absurdísimo para conseguir el 1er Fuet Sagrado.</p>
+      <div id="grammar-progress" style="font-family:'Press Start 2P', monospace; font-size:11px; background:#fef08a; border:2px solid #422006; padding:6px;">
+        Errores encontrados: 0 / 5
+      </div>
+      <div id="grammar-container" class="grammar-text"></div>
+      <div id="grammar-feedback" style="font-size: 20px; min-height: 26px; color: #166534;"></div>
+      <button type="button" class="mc-btn mc-btn-small" id="btn-close-grammar" style="margin-top:8px;">SALIR</button>
+    </div>
+  </div>
+
+
+  <!-- ==================== ILUSTRACIÓN ÉPICA EN ESCORZO (FUET SAGRADO) ==================== -->
+  <section id="epic-fuet-overlay" aria-modal="true" role="dialog">
+    <canvas id="epic-fuet-canvas"></canvas>
+    <div class="epic-fuet-ui">
+      <h2 id="epic-fuet-title" class="epic-fuet-title">¡HAS CONSEGUIDO EL FUET SAGRADO!</h2>
+      <p id="epic-fuet-sub" class="epic-fuet-sub">¡DA-DA-DA-DAAA! Un aroma celestial a pimienta y gloria eterna.</p>
+      <button type="button" id="btn-epic-fuet-continue" class="mc-btn mc-btn-pink-primary" style="font-size: 14px; padding: 14px 26px;">
+        ¡CONTINUAR! ▶
+      </button>
+    </div>
+  </section>
+
+    <!-- Overlay de equilibrio táctil para los charcos largos de pipí del baño -->
+  <div id="balance-overlay" aria-live="polite">
+    <div class="balance-panel">
+      <div class="balance-title">¡PIPÍ RESBALADIZO! ¡MANTÉN EL EQUILIBRIO!</div>
+      <div class="balance-hint">Desliza el dedo por la barra o mantén pulsados los lados</div>
+      <div class="balance-bar" id="balance-bar" role="slider" aria-label="Control táctil de equilibrio" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+        <div class="balance-danger-left"></div>
+        <div class="balance-danger-right"></div>
+        <div class="balance-safe-zone"></div>
+        <div class="balance-marker" id="balance-marker"></div>
+      </div>
+      <div class="balance-progress" aria-hidden="true">
+        <div class="balance-progress-fill" id="balance-progress-fill"></div>
+      </div>
+      <div class="balance-btns">
+        <button type="button" class="balance-tap-btn" id="btn-bal-left">⬅ IZQ (A)</button>
+        <button type="button" class="balance-tap-btn" id="btn-bal-right">DER (D) ➡</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="mc-toast"></div>
+
+  <script src="game.js"></script>
+</body>
+</html>
